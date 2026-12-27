@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8dce8">
+<meta name="description" content="Your personal 2027 pink coquette vision binder, planner and journal.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>My 2027 Vision Binder</title>
+<style>
+:root{--pink:#f7dce8;--pink2:#fff1f6;--rose:#b75d80;--deep:#754057;--cream:#fffafc;--line:#efd0dd;--ink:#59414b;--muted:#987b88;--shadow:0 8px 28px #9c58751c}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#fff8fb,#fceaf2 55%,#fff9fb);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:24px 18px 18px;text-align:center;background:radial-gradient(circle at 10% 0%,#fff 0,transparent 35%),linear-gradient(135deg,#f8dce8,#fff0f5);border-bottom:1px solid var(--line)}
+.ribbon{font-size:13px;letter-spacing:.16em;color:var(--rose);text-transform:uppercase}.brand{font-family:Georgia,serif;font-size:clamp(27px,7vw,39px);line-height:1.1;color:var(--deep);margin:8px 0}.tag{color:var(--rose);font-family:Georgia,serif;font-style:italic}
+main{max-width:900px;margin:auto;padding:14px 14px 100px}.nav{display:flex;gap:8px;overflow:auto;padding:10px 2px 14px;scrollbar-width:none}.nav button{white-space:nowrap;border:1px solid var(--line);background:#fff9fc;color:var(--deep);border-radius:22px;padding:9px 14px;font-weight:650}.nav button.active{background:var(--rose);color:white;border-color:var(--rose)}
+.panel{background:#fffdfd;border:1px solid var(--line);border-radius:20px;padding:17px;margin:10px 0;box-shadow:var(--shadow)}h2{font:25px Georgia,serif;color:var(--deep);margin:0 0 5px}h3{font:19px Georgia,serif;color:var(--deep);margin:12px 0 8px}.sub{color:var(--muted);margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}.stat{background:var(--pink2);border:1px solid var(--line);padding:13px;border-radius:15px}.stat b{display:block;font:24px Georgia,serif;color:var(--rose)}.stat small{color:var(--muted)}
+label{display:block;font-weight:650;color:var(--deep);margin:10px 0 5px}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;background:#fffafd;color:var(--ink);font:inherit;outline-color:#d98aaa}textarea{min-height:95px;resize:vertical}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}.btn{border:0;border-radius:13px;padding:11px 15px;background:var(--rose);color:white;font-weight:700;margin-top:10px}.btn.secondary{background:#f8e5ed;color:var(--deep);border:1px solid var(--line)}.btn.danger{background:#9b5a6b}.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f5e4eb}.item:last-child{border:0}.item input[type=checkbox]{width:19px;flex:none;accent-color:var(--rose)}.item .grow{flex:1}.muted{color:var(--muted);font-size:13px}.bar{height:10px;background:#f7e7ee;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,#d78baa,#b75d80);border-radius:20px}.hidden{display:none!important}.photo{width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin-top:8px}.tile{background:linear-gradient(140deg,#fff5f9,#fce4ee);border:1px solid var(--line);border-radius:16px;padding:14px}.footer{text-align:center;color:var(--muted);font:italic 13px Georgia,serif;padding:18px}
+</style>
+</head>
+<body>
+<header><div class="ribbon">♡ your year • your becoming ♡</div><div class="brand">My 2027 Vision Binder</div><div class="tag">A little progress every day adds up to a beautiful life.</div></header>
+<main>
+<nav class="nav" id="nav"></nav>
+<section id="view"></section>
+<div class="footer">made with dreams, ribbons & a little discipline ♡</div>
+</main>
+<script>
+const sections=[
+["home","♡ Home"],["planner","Daily Planner"],["journal","Journal"],["savings","Savings"],["english","English Corner"],["creator","Creator Planner"],["vision","Vision Board"],["progress","Progress"]
+];
+const defaults={tasks:[],journal:[],savings:[],words:[],ideas:[],visions:[],habits:[],goalChecks:{}};
+let data={...defaults,...JSON.parse(localStorage.getItem("visionBinder2027")||"{}")};
+let page="home";
+function save(){localStorage.setItem("visionBinder2027",JSON.stringify(data));}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function nav(){document.getElementById("nav").innerHTML=sections.map(([id,n])=>`<button class="${page===id?"active":""}" onclick="go('${id}')">${n}</button>`).join("");}
+function go(p){page=p;nav();render();}
+function panel(title,sub,body){return `<div class="panel"><h2>${title}</h2><p class="sub">${sub||""}</p>${body}</div>`}
+function render(){
+ let v="";
+ if(page==="home"){
+ const total=data.tasks.length,done=data.tasks.filter(x=>x.done).length,pct=total?Math.round(done/total*100):0;
+ v=panel("Welcome to your 2027 ♡","Your personal space for studying, creating and growing.",`<div class="grid"><div class="stat"><b>2027</b><small>Your vision year</small></div><div class="stat"><b>AIIMS MSc</b><small>Clinical Embryology goal</small></div><div class="stat"><b>₹${data.savings.reduce((a,x)=>a+Number(x.amount||0),0)}</b><small>Savings recorded</small></div><div class="stat"><b>${pct}%</b><small>Task completion</small></div></div><h3>My main dreams</h3><div class="tile">🎀 AIIMS MSc Clinical Embryology — target 2027</div><div class="tile" style="margin-top:8px">🎥 Grow on Instagram & YouTube with a mixed content niche</div><div class="tile" style="margin-top:8px">💗 Build confidence, English skills and financial independence</div><h3>Today's focus</h3><div class="bar"><span style="width:${pct}%"></span></div><p class="muted">${done} of ${total} tasks completed. Add today's tasks in your planner.</p><button class="btn" onclick="go('planner')">Open daily planner</button>`);
+ }
+ if(page==="planner"){
+ v=panel("Daily Planner ♡","Choose a date and make today count.",`<label>Date</label><input id="taskDate" type="date" value="${new Date().toISOString().slice(0,10)}"><label>New task</label><div class="row"><input id="taskText" placeholder="e.g. Revise embryology notes"><button class="btn" onclick="addTask()">Add</button></div><h3>Today's tasks</h3><div id="taskList">${data.tasks.map((t,i)=>`<div class="item"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${i})"><div class="grow"><div style="${t.done?"text-decoration:line-through;opacity:.55":""}">${esc(t.text)}</div><div class="muted">${esc(t.date)}</div></div><button class="btn secondary" onclick="removeItem('tasks',${i})">×</button></div>`).join("")||'<p class="muted">Your list is waiting for its first little win.</p>'}</div><h3>Daily habits</h3><div id="habitList">${["Study session","English practice","Read something","Plan tomorrow"].map((h,i)=>`<div class="item"><input type="checkbox" ${data.habits[i]?"checked":""} onchange="habit(${i},this.checked)"><div class="grow">${h}</div></div>`).join("")}</div>`);
+ }
+ if(page==="journal"){
+ v=panel("My Journal ♡","A private little corner for your thoughts.",`<label>Today's entry</label><textarea id="journalText" placeholder="What happened today? What are you grateful for?"></textarea><button class="btn" onclick="addJournal()">Save entry</button><h3>Past entries</h3>${data.journal.map((x,i)=>`<div class="tile" style="margin:8px 0"><b>${esc(x.date)}</b><p>${esc(x.text)}</p><button class="btn secondary" onclick="removeItem('journal',${i})">Delete</button></div>`).join("")||'<p class="muted">Your memories will appear here.</p>'}`);
+ }
+ if(page==="savings"){
+ const sum=data.savings.reduce((a,x)=>a+Number(x.amount||0),0);
+ v=panel("Savings Tracker ♡","Start from ₹0. Every saved amount is a step.",`<div class="stat"><b>₹${sum.toLocaleString("en-IN")}</b><small>Total saved</small></div><label>Amount (₹)</label><input id="saveAmount" type="number" min="1" placeholder="e.g. 100"><label>Note</label><input id="saveNote" placeholder="What is this saving for?"><button class="btn" onclick="addSaving()">Record saving</button><h3>History</h3>${data.savings.map((x,i)=>`<div class="item"><div class="grow"><b>₹${Number(x.amount).toLocaleString("en-IN")}</b><div class="muted">${esc(x.note)} · ${esc(x.date)}</div></div><button class="btn secondary" onclick="removeItem('savings',${i})">×</button></div>`).join("")||'<p class="muted">No entries yet.</p>'}`);
+ }
+ if(page==="english"){
+ v=panel("English Corner ♡","Build vocabulary and confidence one sentence at a time.",`<label>New word or phrase</label><input id="word" placeholder="e.g. Consistency"><label>Meaning</label><input id="meaning" placeholder="Meaning in simple English or Hindi"><label>My example sentence</label><textarea id="example" placeholder="Write your own sentence"></textarea><button class="btn" onclick="addWord()">Save to vocabulary</button><h3>My vocabulary</h3>${data.words.map((x,i)=>`<div class="tile" style="margin:8px 0"><b>${esc(x.word)}</b><p>${esc(x.meaning)}</p><i>${esc(x.example)}</i><button class="btn secondary" onclick="removeItem('words',${i})">Delete</button></div>`).join("")||'<p class="muted">Your new words will live here.</p>'}`);
+ }
+ if(page==="creator"){
+ v=panel("Creator Planner ♡","Plan your Instagram and YouTube ideas.",`<label>Platform</label><select id="platform"><option>Instagram</option><option>YouTube</option><option>Both</option></select><label>Content idea</label><input id="idea" placeholder="e.g. A realistic study day"><label>Format / notes</label><textarea id="ideaNote" placeholder="Reel, short, vlog, voiceover, etc."></textarea><button class="btn" onclick="addIdea()">Save idea</button><h3>Content bank</h3>${data.ideas.map((x,i)=>`<div class="tile" style="margin:8px 0"><b>${esc(x.idea)}</b><div class="muted">${esc(x.platform)} · ${esc(x.note)}</div><button class="btn secondary" onclick="removeItem('ideas',${i})">Delete</button></div>`).join("")||'<p class="muted">Your next great idea starts here.</p>'}`);
+ }
+ if(page==="vision"){
+ v=panel("My Vision Board ♡","Add images that remind you what you are working towards.",`<label>Vision title</label><input id="visionTitle" placeholder="e.g. My future research career"><label>Choose an image</label><input id="visionFile" type="file" accept="image/*"><button class="btn" onclick="addVision()">Add to vision board</button><div class="grid" style="margin-top:14px">${data.visions.map((x,i)=>`<div class="tile"><b>${esc(x.title)}</b>${x.image?`<img class="photo" src="${x.image}" alt="${esc(x.title)}">`:""}<button class="btn secondary" onclick="removeItem('visions',${i})">Remove</button></div>`).join("")||'<p class="muted">Your inspiration gallery will grow here.</p>'}</div>`);
+ }
+ if(page==="progress"){
+ const goals=["AIIMS MSc Clinical Embryology 2027","Instagram + YouTube creator journey","English communication","Financial independence","Personal growth & consistency"];
+ const count=goals.filter((g,i)=>data.goalChecks[i]).length;
+ v=panel("My Progress ♡","Small steps deserve to be celebrated.",`<div class="stat"><b>${Math.round(count/goals.length*100)}%</b><small>Vision goals checked off</small></div><div class="bar"><span style="width:${count/goals.length*100}%"></span></div><h3>Milestone checklist</h3>${goals.map((g,i)=>`<div class="item"><input type="checkbox" ${data.goalChecks[i]?"checked":""} onchange="goal(${i},this.checked)"><div class="grow">${g}</div></div>`).join("")}<h3>Backup & restore</h3><p class="muted">Export a backup regularly so you can restore your planner and journal if you change phones or clear app data.</p><button class="btn" onclick="backup()">Export backup</button><label>Restore backup file</label><input id="restoreFile" type="file" accept="application/json"><button class="btn secondary" onclick="restore()">Restore data</button><p class="muted">All entries are stored on this device unless you export a backup.</p>`);
+ }
+ document.getElementById("view").innerHTML=v;
+}
+function addTask(){let t=document.getElementById("taskText").value.trim();if(!t)return;data.tasks.unshift({text:t,date:document.getElementById("taskDate").value,done:false});save();render()}
+function toggleTask(i){data.tasks[i].done=!data.tasks[i].done;save();render()}
+function removeItem(k,i){data[k].splice(i,1);save();render()}
+function habit(i,v){data.habits[i]=v;save()}
+function addJournal(){let t=document.getElementById("journalText").value.trim();if(!t)return;data.journal.unshift({text:t,date:new Date().toLocaleDateString()});save();render()}
+function addSaving(){let a=Number(document.getElementById("saveAmount").value);if(a<=0)return;data.savings.unshift({amount:a,note:document.getElementById("saveNote").value,date:new Date().toLocaleDateString()});save();render()}
+function addWord(){let w=document.getElementById("word").value.trim();if(!w)return;data.words.unshift({word:w,meaning:document.getElementById("meaning").value,example:document.getElementById("example").value});save();render()}
+function addIdea(){let i=document.getElementById("idea").value.trim();if(!i)return;data.ideas.unshift({idea:i,platform:document.getElementById("platform").value,note:document.getElementById("ideaNote").value});save();render()}
+function addVision(){let f=document.getElementById("visionFile").files[0],title=document.getElementById("visionTitle").value.trim()||"My inspiration";if(!f){data.visions.unshift({title,image:""});save();render();return}if(f.size>1800000){alert("Please choose an image smaller than 1.8 MB so it can be saved reliably on your phone.");return}let r=new FileReader();r.onload=()=>{data.visions.unshift({title,image:r.result});save();render()};r.readAsDataURL(f)}
+function goal(i,v){data.goalChecks[i]=v;save();render()}
+function backup(){let b=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="my-2027-vision-binder-backup.json";a.click();URL.revokeObjectURL(a.href)}
+function restore(){let f=document.getElementById("restoreFile").files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{data={...defaults,...JSON.parse(r.result)};save();render();alert("Backup restored ♡")}catch(e){alert("That file could not be read as a Vision Binder backup.")}};r.readAsText(f)}
+nav();render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
